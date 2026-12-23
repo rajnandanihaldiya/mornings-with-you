@@ -2,7 +2,7 @@ import { ArrowRightIcon, BellOffIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
 import { PostageStamp } from '../components/PostageStamp.jsx';
 
-export function NotificationsBlocked({ onRetry, onContinue }) {
+export function NotificationsBlocked({ onRetry, onAddCalendar, onContinue }) {
   return (
     <>
       <Masthead title="365 Mornings With You" badge="REMINDERS" />
@@ -43,6 +43,9 @@ export function NotificationsBlocked({ onRetry, onContinue }) {
         <button type="button" className="btn btn-primary" onClick={onRetry}>
           <span>I’ve updated my permissions</span>
           <ArrowRightIcon size={17} />
+        </button>
+        <button type="button" className="btn btn-outline" onClick={onAddCalendar}>
+          Use daily Calendar reminder (.ics)
         </button>
         <button type="button" className="btn btn-ghost" onClick={onContinue}>
           Continue without reminders

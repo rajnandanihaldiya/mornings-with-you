@@ -13,8 +13,11 @@ import { formatReminderTime } from '../lib/storage.js';
 export function Settings({
   remindersEnabled,
   reminderTime,
+  reminderStatus,
   hasToken,
   onToggleReminders,
+  onSendTestNotification,
+  onAddCalendar,
   onEditTime,
 }) {
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -74,6 +77,44 @@ export function Settings({
               </span>
             </button>
 
+            <button
+              type="button"
+              className="setting-row setting-row--interactive"
+              onClick={onAddCalendar}
+            >
+              <span className="setting-icon" aria-hidden="true">
+                <ClockIcon size={19} />
+              </span>
+              <div className="setting-text">
+                <p className="setting-title">Add to phone calendar</p>
+                <p className="setting-sub">
+                  Most reliable · rings even when closed
+                </p>
+              </div>
+              <span className="setting-chevron" aria-hidden="true">
+                <ChevronRightIcon size={17} />
+              </span>
+            </button>
+
+            {remindersEnabled ? (
+              <button
+                type="button"
+                className="setting-row setting-row--interactive"
+                onClick={onSendTestNotification}
+              >
+                <span className="setting-icon" aria-hidden="true">
+                  <BellIcon size={19} />
+                </span>
+                <div className="setting-text">
+                  <p className="setting-title">Send test notification</p>
+                  <p className="setting-sub">Check that alerts show up now</p>
+                </div>
+                <span className="setting-chevron" aria-hidden="true">
+                  <ChevronRightIcon size={17} />
+                </span>
+              </button>
+            ) : null}
+
             <div className="setting-row">
               <span className="setting-icon" aria-hidden="true">
                 <GlobeIcon size={19} />
@@ -84,6 +125,15 @@ export function Settings({
               </div>
             </div>
           </div>
+
+          {reminderStatus ? (
+            <p className="inline-feedback">{reminderStatus}</p>
+          ) : (
+            <p className="setting-helper-note">
+              Browser notifications only ring while this tab is open. For guaranteed
+              daily alerts on iPhone &amp; Android, use <strong>Add to phone calendar</strong>.
+            </p>
+          )}
         </section>
 
         <section className="settings-group" aria-label="About">

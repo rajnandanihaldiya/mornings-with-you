@@ -3,10 +3,14 @@ import { BottomNav } from './components/BottomNav.jsx';
 import { TimePickerModal } from './components/TimePickerModal.jsx';
 import { ALL_LETTERS, getScheduleInfo } from './data/letters.js';
 import {
+  downloadDailyReminderICS,
   getNotificationPermission,
-  loadAppState,
-  saveAppState,
-} from './lib/storage.js';
+  hasNotifiedToday,
+  markNotifiedToday,
+  requestNotificationPermission,
+  showBrowserNotification,
+} from './lib/notifications.js';
+import { formatReminderTime, loadAppState, saveAppState } from './lib/storage.js';
 import { resolveInitialToken, saveToken } from './lib/token.js';
 import { Day365 } from './screens/Day365.jsx';
 import { Journey } from './screens/Journey.jsx';
@@ -28,6 +32,8 @@ export default function App() {
     loadAppState().onboarded ? 'today' : 'welcome'
   );
   const [timePickerOpen, setTimePickerOpen] = useState(false);
+  const [setupNotice, setSetupNotice] = useState('');
+  const [reminderStatus, setReminderStatus] = useState('');
 
   // Sync URL hash changes (e.g. navigating to /#k=TOKEN while tab is open)
   useEffect(() => {
@@ -46,6 +52,41 @@ export default function App() {
     saveAppState(appState);
   }, [appState]);
 
+  // Foreground daily notification scheduler (fires once per day when tab is open)
+  useEffect(() => {
+    if (!token || !appState.remindersEnabled) return undefined;
+    if (getNotificationPermission() !== 'granted') return undefined;
+
+    const checkAndNotify = () => {
+      const now = new Date();
+      if (hasNotifiedToday(now)) return;
+      const [hStr, mStr] = (appState.reminderTime || '08:00').split(':');
+      const targetHour = Number(hStr);
+      const targetMin = Number(mStr);
+      if (Number.isNaN(targetHour) || Number.isNaN(targetMin)) return;
+
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const targetMinutes = targetHour * 60 + targetMin;
+
+      // Fire within the scheduled day once target time has arrived
+      if (nowMinutes >= targetMinutes) {
+        const info = getScheduleInfo(now);
+        const letter = ALL_LETTERS[info.currentDay - 1] || ALL_LETTERS[0];
+        markNotifiedToday(now);
+        showBrowserNotification(
+          `365 Mornings · ${letter.numberLabel}`,
+          info.isBeforeStart
+            ? 'Your first morning letter arrives 25 Dec 2026.'
+            : `${letter.quote} — Open today’s letter.`
+        );
+      }
+    };
+
+    checkAndNotify();
+    const interval = window.setInterval(checkAndNotify, 30000);
+    return () => window.clearInterval(interval);
+  }, [token, appState.remindersEnabled, appState.reminderTime]);
+
   const updateState = (patch) => {
     setAppState((prev) => ({
       ...prev,
@@ -60,19 +101,50 @@ export default function App() {
 
   const handleFinishOnboarding = (remindersEnabled) => {
     updateState({ onboarded: true, remindersEnabled });
+    setSetupNotice('');
     setScreen('loading');
     window.setTimeout(() => {
       setScreen('today');
     }, 650);
   };
 
+  const handleAddCalendar = () => {
+    downloadDailyReminderICS(appState.reminderTime);
+    const msg = `Downloaded daily ${formatReminderTime(appState.reminderTime)} calendar reminder (.ics). Open it to add it to your Calendar.`;
+    if (screen === 'settings') {
+      setReminderStatus(msg);
+    } else {
+      setSetupNotice(msg);
+    }
+  };
+
+  const handleSendTestNotification = async () => {
+    const ok = await showBrowserNotification(
+      '365 Mornings With You',
+      `Test alert! Your daily reminder is set for ${formatReminderTime(appState.reminderTime)}.`,
+      'mornings-test'
+    );
+    if (ok) {
+      setReminderStatus('Test notification sent.');
+    } else {
+      setReminderStatus(
+        'Your browser did not display the notification. Check site permissions or use the Calendar reminder instead.'
+      );
+    }
+  };
+
   const handleRequestNotifications = async (fromSettings = false) => {
+    setSetupNotice('');
+    setReminderStatus('');
+
     const permission = getNotificationPermission();
     if (permission === 'unsupported') {
+      const msg =
+        'This browser doesn’t support web notifications. Use “Add daily reminder to Calendar (.ics)” so your phone still reminds you every morning.';
       if (fromSettings) {
-        updateState({ remindersEnabled: !appState.remindersEnabled });
+        setReminderStatus(msg);
       } else {
-        handleFinishOnboarding(true);
+        setSetupNotice(msg);
       }
       return;
     }
@@ -82,25 +154,38 @@ export default function App() {
       return;
     }
 
-    try {
-      const result = await Notification.requestPermission();
-      if (result === 'granted') {
-        if (fromSettings) {
-          updateState({ remindersEnabled: true });
-        } else {
-          handleFinishOnboarding(true);
-        }
-      } else if (result === 'denied') {
-        setScreen('blocked');
+    const result = await requestNotificationPermission();
+    if (result === 'granted') {
+      updateState({ remindersEnabled: true });
+      await showBrowserNotification(
+        'Morning reminders are on',
+        `We’ll remind you at ${formatReminderTime(appState.reminderTime)} when this page is open. Add the Calendar reminder for alerts even when closed.`,
+        'mornings-enabled'
+      );
+      if (fromSettings) {
+        setReminderStatus(
+          `Reminders enabled for ${formatReminderTime(appState.reminderTime)}.`
+        );
+      } else {
+        handleFinishOnboarding(true);
       }
-    } catch {
-      if (!fromSettings) handleFinishOnboarding(false);
+    } else if (result === 'denied') {
+      setScreen('blocked');
+    } else {
+      const msg =
+        'Permission prompt was dismissed. Tap “Enable reminders” again or use the Calendar reminder (.ics) below.';
+      if (fromSettings) {
+        setReminderStatus(msg);
+      } else {
+        setSetupNotice(msg);
+      }
     }
   };
 
   const handleToggleRemindersInSettings = () => {
     if (appState.remindersEnabled) {
       updateState({ remindersEnabled: false });
+      setReminderStatus('Daily browser reminders turned off.');
     } else {
       handleRequestNotifications(true);
     }
@@ -148,9 +233,11 @@ export default function App() {
         return (
           <NotificationSetup
             reminderTime={appState.reminderTime}
+            notice={setupNotice}
             onBack={() => setScreen('welcome')}
             onEditTime={() => setTimePickerOpen(true)}
             onEnable={() => handleRequestNotifications(false)}
+            onAddCalendar={handleAddCalendar}
             onSkip={() => handleFinishOnboarding(false)}
           />
         );
@@ -158,6 +245,7 @@ export default function App() {
         return (
           <NotificationsBlocked
             onRetry={() => handleRequestNotifications(appState.onboarded)}
+            onAddCalendar={handleAddCalendar}
             onContinue={() => handleFinishOnboarding(false)}
           />
         );
@@ -188,8 +276,11 @@ export default function App() {
           <Settings
             remindersEnabled={appState.remindersEnabled}
             reminderTime={appState.reminderTime}
+            reminderStatus={reminderStatus}
             hasToken={Boolean(token)}
             onToggleReminders={handleToggleRemindersInSettings}
+            onSendTestNotification={handleSendTestNotification}
+            onAddCalendar={handleAddCalendar}
             onEditTime={() => setTimePickerOpen(true)}
           />
         );
@@ -227,7 +318,10 @@ export default function App() {
         {timePickerOpen ? (
           <TimePickerModal
             value={appState.reminderTime}
-            onSave={(nextTime) => updateState({ reminderTime: nextTime })}
+            onSave={(nextTime) => {
+              updateState({ reminderTime: nextTime });
+              setReminderStatus(`Reminder time updated to ${formatReminderTime(nextTime)}.`);
+            }}
             onClose={() => setTimePickerOpen(false)}
           />
         ) : null}

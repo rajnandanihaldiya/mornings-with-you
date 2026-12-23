@@ -5,9 +5,11 @@ import { formatReminderTime } from '../lib/storage.js';
 
 export function NotificationSetup({
   reminderTime,
+  notice,
   onBack,
   onEditTime,
   onEnable,
+  onAddCalendar,
   onSkip,
 }) {
   return (
@@ -50,12 +52,17 @@ export function NotificationSetup({
             </span>
           </div>
         </button>
+
+        {notice ? <p className="inline-feedback">{notice}</p> : null}
       </main>
 
       <div className="bottom-actions">
         <button type="button" className="btn btn-primary" onClick={onEnable}>
           <span>Enable reminders</span>
           <BellIcon size={17} />
+        </button>
+        <button type="button" className="btn btn-outline" onClick={onAddCalendar}>
+          Add daily reminder to Calendar (.ics)
         </button>
         <button type="button" className="btn btn-ghost" onClick={onSkip}>
           Maybe later
