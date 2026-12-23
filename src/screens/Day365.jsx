@@ -10,7 +10,6 @@ export function Day365({ onRevisit }) {
 
       <main className="screen-body screen-body--with-nav">
         <div className="page-intro">
-          <p className="eyebrow">The daily post / 365</p>
           <h1 className="page-title">Day 365</h1>
           <p className="page-subtitle">We made it to the last letter.</p>
         </div>

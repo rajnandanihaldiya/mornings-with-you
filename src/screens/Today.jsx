@@ -12,15 +12,12 @@ export function Today({
   onToggleSave,
   onOpenLocked,
 }) {
-  const padded = String(letter.day).padStart(3, '0');
-
   return (
     <>
       <Masthead title="365 Mornings With You" />
 
       <main className="screen-body screen-body--with-nav">
         <div className="page-intro">
-          <p className="eyebrow">The daily post / {padded}</p>
           <h1 className="page-title">Today</h1>
           <p className="page-subtitle">A little moment for the two of us.</p>
           {isBeforeStart ? (

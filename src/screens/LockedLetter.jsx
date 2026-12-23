@@ -14,7 +14,6 @@ export function LockedLetter({ nextLetter, reminderTime, onBackToToday }) {
 
       <main className="screen-body screen-body--with-nav">
         <div className="page-intro">
-          <p className="eyebrow">The daily post / {padded}</p>
           <h1 className="page-title page-title--compact">Not quite yet</h1>
           <p className="page-subtitle">You’re all caught up for today.</p>
         </div>

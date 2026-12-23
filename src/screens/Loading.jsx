@@ -9,7 +9,6 @@ export function Loading() {
 
       <main className="screen-body screen-body--with-nav" aria-busy="true">
         <div className="page-intro">
-          <p className="eyebrow">The daily post</p>
           <h1 className="page-title">Today</h1>
           <p className="page-subtitle">Your morning letter is on its way.</p>
         </div>

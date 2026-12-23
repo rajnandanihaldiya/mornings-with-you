@@ -187,6 +187,10 @@ select:focus-visible {
   color: var(--text-primary);
 }
 
+.page-title:first-child {
+  margin-top: 0;
+}
+
 .page-title--welcome {
   margin: 0;
   font-size: 62px;
