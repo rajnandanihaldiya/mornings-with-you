@@ -1,6 +1,4 @@
-import { MailIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { PostageStamp } from '../components/PostageStamp.jsx';
 
 export function Loading() {
   return (
@@ -15,11 +13,10 @@ export function Loading() {
 
         <div className="letter-card" aria-hidden="true">
           <div className="letterhead">
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 18 }}>
-              <div className="skeleton-line" style={{ width: '58%' }} />
-              <div className="skeleton-line" style={{ width: '36%' }} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 8 }}>
+              <div className="skeleton-line" style={{ width: '48%' }} />
+              <div className="skeleton-line" style={{ width: '24%' }} />
             </div>
-            <PostageStamp label="POST" icon={<MailIcon size={26} />} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 22 }}>

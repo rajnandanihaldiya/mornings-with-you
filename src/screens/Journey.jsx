@@ -1,6 +1,5 @@
-import { CheckIcon, LockIcon, SunIcon } from '../components/Icons.jsx';
+import { CheckIcon, LockIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { PostageStamp } from '../components/PostageStamp.jsx';
 import { MILESTONES, TOTAL_DAYS } from '../data/letters.js';
 
 export function Journey({ openedCount }) {
@@ -27,7 +26,6 @@ export function Journey({ openedCount }) {
                 {openedCount} of {TOTAL_DAYS}
               </p>
             </div>
-            <PostageStamp label="POST" icon={<SunIcon size={26} />} />
           </div>
 
           <div

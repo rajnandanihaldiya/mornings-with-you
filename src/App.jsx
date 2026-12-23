@@ -234,17 +234,6 @@ export default function App() {
     }
   };
 
-  const handleToggleSave = (letterId) => {
-    updateState((prev) => {
-      const exists = prev.savedIds.includes(letterId);
-      return {
-        savedIds: exists
-          ? prev.savedIds.filter((id) => id !== letterId)
-          : [...prev.savedIds, letterId],
-      };
-    });
-  };
-
   const unlockedCount = schedule.unlockedCount;
   const visibleLetters = ALL_LETTERS.slice(0, unlockedCount);
   const currentLetter = ALL_LETTERS[schedule.currentDay - 1] || ALL_LETTERS[0];
@@ -305,13 +294,7 @@ export default function App() {
       case 'day365':
         return <Day365 onRevisit={() => setScreen('memories')} />;
       case 'memories':
-        return (
-          <Memories
-            letters={visibleLetters}
-            savedIds={appState.savedIds}
-            onToggleSave={handleToggleSave}
-          />
-        );
+        return <Memories letters={visibleLetters} />;
       case 'journey':
         return <Journey openedCount={unlockedCount} />;
       case 'settings':
@@ -335,11 +318,9 @@ export default function App() {
         return (
           <Today
             letter={currentLetter}
-            isSaved={appState.savedIds.includes(currentLetter.id)}
             reminderTime={appState.reminderTime}
             isBeforeStart={schedule.isBeforeStart && currentLetter.day === 1}
             daysUntilStart={schedule.daysUntilStart}
-            onToggleSave={handleToggleSave}
             onOpenLocked={() => setScreen('locked')}
           />
         );

@@ -1,6 +1,3 @@
-import { HeartIcon, SunIcon } from './Icons.jsx';
-import { PostageStamp } from './PostageStamp.jsx';
-
 export function LetterCard({ letter, variant = 'default' }) {
   const isFinal = variant === 'final';
   const cardClass = isFinal ? 'letter-card letter-card--final' : 'letter-card';
@@ -9,17 +6,9 @@ export function LetterCard({ letter, variant = 'default' }) {
     <article className={cardClass}>
       <div className="letterhead">
         <div className="letter-meta">
-          <p className="eyebrow">
-            {isFinal ? 'The final letter' : letter.dateLabel || 'The morning letter'}
-          </p>
-          <h2 className="letter-number">{letter.numberLabel}</h2>
-          {letter.theme ? <p className="letter-theme">{letter.theme}</p> : null}
+          <h2 className="letter-number">{letter.dateLabel || 'The morning letter'}</h2>
+          <p className="eyebrow">{letter.numberLabel}</p>
         </div>
-        <PostageStamp
-          variant={isFinal ? 'final' : 'default'}
-          label={isFinal ? '365' : 'POST'}
-          icon={isFinal ? <HeartIcon size={26} /> : <SunIcon size={26} />}
-        />
       </div>
 
       <p className="letter-salutation">{letter.salutation}</p>

@@ -1,6 +1,5 @@
-import { ArrowLeftIcon, ClockIcon, LockIcon } from '../components/Icons.jsx';
+import { ArrowLeftIcon, ClockIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { PostageStamp } from '../components/PostageStamp.jsx';
 import { formatReminderTime } from '../lib/storage.js';
 
 export function LockedLetter({ nextLetter, reminderTime, onBackToToday }) {
@@ -21,12 +20,11 @@ export function LockedLetter({ nextLetter, reminderTime, onBackToToday }) {
         <article className="letter-card letter-card--sealed" style={{ marginTop: 18 }}>
           <div className="letterhead">
             <div className="letter-meta">
-              <p className="eyebrow">
+              <h2 className="letter-number">
                 {nextLetter ? nextLetter.dateLabel : 'Sealed until tomorrow'}
-              </p>
-              <h2 className="letter-number">No. {padded}</h2>
+              </h2>
+              <p className="eyebrow">No. {padded}</p>
             </div>
-            <PostageStamp label="POST" icon={<LockIcon size={25} />} />
           </div>
 
           <div className="sealed-body">

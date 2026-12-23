@@ -1,15 +1,13 @@
-import { HeartIcon, LockIcon } from '../components/Icons.jsx';
+import { LockIcon } from '../components/Icons.jsx';
 import { LetterCard } from '../components/LetterCard.jsx';
 import { Masthead } from '../components/Masthead.jsx';
 import { formatReminderTime } from '../lib/storage.js';
 
 export function Today({
   letter,
-  isSaved,
   reminderTime,
   isBeforeStart,
   daysUntilStart,
-  onToggleSave,
   onOpenLocked,
 }) {
   return (
@@ -32,19 +30,8 @@ export function Today({
 
         <LetterCard letter={letter} />
 
-        <div style={{ marginTop: 22 }}>
-          <button
-            type="button"
-            className={`btn ${isSaved ? 'btn-outline' : 'btn-primary'}`}
-            onClick={() => onToggleSave(letter.id)}
-          >
-            <HeartIcon size={18} filled={isSaved} />
-            <span>{isSaved ? 'Saved to Memories' : 'Save to Memories'}</span>
-          </button>
-        </div>
-
         {letter.day < 365 ? (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
             <button type="button" className="next-letter-link" onClick={onOpenLocked}>
               <LockIcon size={14} />
               <span>Next letter tomorrow at {formatReminderTime(reminderTime)}</span>
