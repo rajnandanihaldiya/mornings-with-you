@@ -1,0 +1,58 @@
+/* 365 Mornings With You — Figma Design Tokens */
+
+:root {
+  /* Palette */
+  --palette-blush: #F4DCD9;
+  --palette-cream: #FCF6EF;
+  --palette-ivory: #FFFBF6;
+  --palette-dusty-rose: #BC8587;
+  --palette-muted-brown: #715A53;
+  --palette-deep-brown: #3D2A28;
+  --palette-deep-rose: #843F4B;
+  --palette-petal: #F8E8E2;
+  --palette-linen: #E2C7BC;
+  --palette-rose-mist: #E4C0BD;
+
+  /* Semantic Colour (Morning mode) */
+  --surface-canvas: var(--palette-cream);
+  --surface-paper: var(--palette-ivory);
+  --surface-blush: var(--palette-blush);
+  --surface-selected: var(--palette-petal);
+
+  --text-primary: var(--palette-deep-brown);
+  --text-secondary: var(--palette-muted-brown);
+  --text-accent: var(--palette-deep-rose);
+  --text-on-action: var(--palette-ivory);
+
+  --action-primary: var(--palette-deep-rose);
+  --action-primary-hover: #72343F;
+  --action-primary-active: #622C36;
+
+  --border-subtle: var(--palette-linen);
+  --border-stamp: var(--palette-dusty-rose);
+  --progress-track: var(--palette-rose-mist);
+  --progress-fill: var(--palette-deep-rose);
+
+  /* Typography */
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Script', cursive;
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-row: 14px;
+  --radius-control: 12px;
+  --radius-badge: 10px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --app-max-width: 430px;
+  --page-px: 24px;
+  --nav-height: 74px;
+
+  /* Motion */
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-normal: 260ms;
+  --dur-slow: 420ms;
+}
