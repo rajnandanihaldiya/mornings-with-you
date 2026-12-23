@@ -28,7 +28,26 @@ export async function requestNotificationPermission() {
   });
 }
 
-async function getNotificationSwRegistration() {
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) {
+    out[i] = raw.charCodeAt(i);
+  }
+  return out;
+}
+
+export function getDeviceTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+  } catch {
+    return 'Asia/Kolkata';
+  }
+}
+
+export async function getSwRegistration() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
     return null;
   }
@@ -41,13 +60,128 @@ async function getNotificationSwRegistration() {
   }
 }
 
+export async function fetchPushConfig() {
+  try {
+    const res = await fetch('/api/vapid-public-key');
+    if (!res.ok) return { configured: false, publicKey: null };
+    return await res.json();
+  } catch {
+    return { configured: false, publicKey: null };
+  }
+}
+
+export async function subscribeDeviceToPush(reminderTime = '08:00') {
+  const cfg = await fetchPushConfig();
+  if (!cfg.configured || !cfg.publicKey) {
+    return { ok: false, reason: 'not_configured', config: cfg };
+  }
+
+  const reg = await getSwRegistration();
+  if (!reg || !reg.pushManager) {
+    return { ok: false, reason: 'unsupported' };
+  }
+
+  try {
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(cfg.publicKey),
+      });
+    }
+
+    const res = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription: sub.toJSON(),
+        reminderTime,
+        timeZone: getDeviceTimeZone(),
+      }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return { ok: false, reason: 'server_error', message: data.error };
+    }
+
+    return { ok: true, subscription: sub.toJSON() };
+  } catch (err) {
+    return { ok: false, reason: 'subscribe_error', message: err.message };
+  }
+}
+
+export async function syncPushReminderTime(reminderTime) {
+  const reg = await getSwRegistration();
+  if (!reg || !reg.pushManager) return false;
+  try {
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return false;
+    const res = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription: sub.toJSON(),
+        reminderTime,
+        timeZone: getDeviceTimeZone(),
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function unsubscribeDeviceFromPush() {
+  const reg = await getSwRegistration();
+  if (!reg || !reg.pushManager) return false;
+  try {
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return false;
+    const endpoint = sub.endpoint;
+    await fetch('/api/subscribe', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint }),
+    }).catch(() => {});
+    await sub.unsubscribe().catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendServerTestPush() {
+  const reg = await getSwRegistration();
+  if (!reg || !reg.pushManager) {
+    return { ok: false, reason: 'unsupported' };
+  }
+  try {
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      return { ok: false, reason: 'no_subscription' };
+    }
+    const res = await fetch('/api/test-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub.endpoint }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, reason: 'server_error', message: data.error };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: 'network_error', message: err.message };
+  }
+}
+
 export async function showBrowserNotification(title, body, tag = 'mornings-letter') {
   if (getNotificationPermission() !== 'granted') {
     return false;
   }
 
-  // Prefer ServiceWorkerRegistration.showNotification (required on Android Chrome)
-  const reg = await getNotificationSwRegistration();
+  const reg = await getSwRegistration();
   if (reg && typeof reg.showNotification === 'function') {
     try {
       await reg.showNotification(title, {
@@ -95,16 +229,14 @@ export function markNotifiedToday(now = new Date()) {
 /**
  * Generates and downloads a recurring 365-day calendar reminder (.ics)
  * starting 25 Dec 2026 at the user's chosen local reminder time.
- * Works reliably on iOS, Android, macOS, and Windows even when the browser is closed.
  */
 export function downloadDailyReminderICS(reminderTime = '08:00') {
   const [hStr, mStr] = (reminderTime || '08:00').split(':');
   const hh = String(Math.max(0, Math.min(23, Number(hStr) || 8))).padStart(2, '0');
   const mm = String(Math.max(0, Math.min(59, Number(mStr) || 0))).padStart(2, '0');
 
-  const endHour = (Number(hh) + 0) % 24;
   const endMinTotal = Number(mm) + 10;
-  const endH = String((endHour + Math.floor(endMinTotal / 60)) % 24).padStart(2, '0');
+  const endH = String((Number(hh) + Math.floor(endMinTotal / 60)) % 24).padStart(2, '0');
   const endM = String(endMinTotal % 60).padStart(2, '0');
 
   const now = new Date();

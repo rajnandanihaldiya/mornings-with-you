@@ -8,7 +8,11 @@ import {
   hasNotifiedToday,
   markNotifiedToday,
   requestNotificationPermission,
+  sendServerTestPush,
   showBrowserNotification,
+  subscribeDeviceToPush,
+  syncPushReminderTime,
+  unsubscribeDeviceFromPush,
 } from './lib/notifications.js';
 import { formatReminderTime, loadAppState, saveAppState } from './lib/storage.js';
 import { resolveInitialToken, saveToken } from './lib/token.js';
@@ -52,7 +56,7 @@ export default function App() {
     saveAppState(appState);
   }, [appState]);
 
-  // Foreground daily notification scheduler (fires once per day when tab is open)
+  // Foreground daily notification fallback (if tab happens to be open at reminderTime)
   useEffect(() => {
     if (!token || !appState.remindersEnabled) return undefined;
     if (getNotificationPermission() !== 'granted') return undefined;
@@ -68,7 +72,6 @@ export default function App() {
       const nowMinutes = now.getHours() * 60 + now.getMinutes();
       const targetMinutes = targetHour * 60 + targetMin;
 
-      // Fire within the scheduled day once target time has arrived
       if (nowMinutes >= targetMinutes) {
         const info = getScheduleInfo(now);
         const letter = ALL_LETTERS[info.currentDay - 1] || ALL_LETTERS[0];
@@ -119,16 +122,28 @@ export default function App() {
   };
 
   const handleSendTestNotification = async () => {
-    const ok = await showBrowserNotification(
+    // Prefer a real server Web Push test so the full background pipeline is verified
+    const pushTest = await sendServerTestPush();
+    if (pushTest.ok) {
+      setReminderStatus('Test background push sent via server! It should arrive in a moment.');
+      return;
+    }
+
+    const localOk = await showBrowserNotification(
       '365 Mornings With You',
       `Test alert! Your daily reminder is set for ${formatReminderTime(appState.reminderTime)}.`,
       'mornings-test'
     );
-    if (ok) {
-      setReminderStatus('Test notification sent.');
+    if (localOk) {
+      setReminderStatus(
+        pushTest.reason === 'no_subscription'
+          ? 'Local test alert sent. (Background push server keys aren’t configured on Vercel yet.)'
+          : 'Local test alert sent.'
+      );
     } else {
       setReminderStatus(
-        'Your browser did not display the notification. Check site permissions or use the Calendar reminder instead.'
+        pushTest.message ||
+          'Your browser did not display the notification. Check permissions or use the Calendar reminder instead.'
       );
     }
   };
@@ -140,7 +155,7 @@ export default function App() {
     const permission = getNotificationPermission();
     if (permission === 'unsupported') {
       const msg =
-        'This browser doesn’t support web notifications. Use “Add daily reminder to Calendar (.ics)” so your phone still reminds you every morning.';
+        'This browser doesn’t support web push notifications. On iPhone, add this site to Home Screen or use “Add daily reminder to Calendar (.ics)”.';
       if (fromSettings) {
         setReminderStatus(msg);
       } else {
@@ -157,16 +172,29 @@ export default function App() {
     const result = await requestNotificationPermission();
     if (result === 'granted') {
       updateState({ remindersEnabled: true });
+
+      const pushRes = await subscribeDeviceToPush(appState.reminderTime);
+      let statusMsg = `Background push reminders active for ${formatReminderTime(appState.reminderTime)} — alerts arrive even when closed.`;
+
+      if (!pushRes.ok) {
+        statusMsg =
+          pushRes.reason === 'not_configured'
+            ? `Browser reminders enabled for ${formatReminderTime(appState.reminderTime)}. Add VAPID keys + Upstash Redis in Vercel to enable closed-browser push.`
+            : `Reminders enabled locally (${pushRes.message || 'push registration pending'}).`;
+      }
+
       await showBrowserNotification(
         'Morning reminders are on',
-        `We’ll remind you at ${formatReminderTime(appState.reminderTime)} when this page is open. Add the Calendar reminder for alerts even when closed.`,
+        pushRes.ok
+          ? `You’ll get a daily push at ${formatReminderTime(appState.reminderTime)}, even when the browser is closed.`
+          : `We’ll remind you at ${formatReminderTime(appState.reminderTime)} when this page is open.`,
         'mornings-enabled'
       );
+
       if (fromSettings) {
-        setReminderStatus(
-          `Reminders enabled for ${formatReminderTime(appState.reminderTime)}.`
-        );
+        setReminderStatus(statusMsg);
       } else {
+        setReminderStatus(statusMsg);
         handleFinishOnboarding(true);
       }
     } else if (result === 'denied') {
@@ -182,12 +210,27 @@ export default function App() {
     }
   };
 
-  const handleToggleRemindersInSettings = () => {
+  const handleToggleRemindersInSettings = async () => {
     if (appState.remindersEnabled) {
       updateState({ remindersEnabled: false });
-      setReminderStatus('Daily browser reminders turned off.');
+      await unsubscribeDeviceFromPush();
+      setReminderStatus('Daily push reminders turned off for this device.');
     } else {
       handleRequestNotifications(true);
+    }
+  };
+
+  const handleUpdateReminderTime = async (nextTime) => {
+    updateState({ reminderTime: nextTime });
+    if (appState.remindersEnabled) {
+      const synced = await syncPushReminderTime(nextTime);
+      setReminderStatus(
+        synced
+          ? `Reminder time updated to ${formatReminderTime(nextTime)} (synced for push).`
+          : `Reminder time updated to ${formatReminderTime(nextTime)}.`
+      );
+    } else {
+      setReminderStatus(`Reminder time updated to ${formatReminderTime(nextTime)}.`);
     }
   };
 
@@ -318,10 +361,7 @@ export default function App() {
         {timePickerOpen ? (
           <TimePickerModal
             value={appState.reminderTime}
-            onSave={(nextTime) => {
-              updateState({ reminderTime: nextTime });
-              setReminderStatus(`Reminder time updated to ${formatReminderTime(nextTime)}.`);
-            }}
+            onSave={handleUpdateReminderTime}
             onClose={() => setTimePickerOpen(false)}
           />
         ) : null}

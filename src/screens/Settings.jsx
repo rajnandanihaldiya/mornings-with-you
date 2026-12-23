@@ -130,8 +130,9 @@ export function Settings({
             <p className="inline-feedback">{reminderStatus}</p>
           ) : (
             <p className="setting-helper-note">
-              Browser notifications only ring while this tab is open. For guaranteed
-              daily alerts on iPhone &amp; Android, use <strong>Add to phone calendar</strong>.
+              Background push sends a daily alert even when the browser is closed
+              (requires server keys in Vercel). On iPhone, add the site to your
+              Home Screen or use <strong>Add to phone calendar</strong>.
             </p>
           )}
         </section>
