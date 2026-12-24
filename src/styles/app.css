@@ -1414,14 +1414,30 @@ select:focus-visible {
   margin-bottom: 18px;
 }
 
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
 .preset-chip {
-  padding: 7px 12px;
+  padding: 9px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background-color: var(--surface-paper);
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
+  text-align: center;
+  transition: background-color var(--dur-fast) var(--ease-gentle),
+    border-color var(--dur-fast) var(--ease-gentle),
+    color var(--dur-fast) var(--ease-gentle);
+}
+
+.preset-chip:hover {
+  border-color: var(--border-stamp);
+  color: var(--text-accent);
 }
 
 .preset-chip--active {

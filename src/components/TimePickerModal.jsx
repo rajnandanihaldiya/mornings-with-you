@@ -1,17 +1,30 @@
 import { useState } from 'react';
 import { CloseIcon } from './Icons.jsx';
 
-const PRESETS = ['07:00', '08:00', '09:00', '10:00'];
+const PRESETS = [
+  '06:00',
+  '06:30',
+  '07:00',
+  '07:30',
+  '08:00',
+  '08:30',
+  '09:00',
+  '09:30',
+  '10:00',
+  '10:30',
+  '11:00',
+  '12:00',
+];
+
+function formatPreset(time24) {
+  const [h, m] = time24.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
+}
 
 export function TimePickerModal({ value, onSave, onClose }) {
   const [draft, setDraft] = useState(value || '08:00');
-
-  const formatPreset = (t) => {
-    const [h] = t.split(':').map(Number);
-    const period = h >= 12 ? 'PM' : 'AM';
-    const hour12 = h % 12 === 0 ? 12 : h % 12;
-    return `${hour12}:00 ${period}`;
-  };
 
   return (
     <div
@@ -26,7 +39,7 @@ export function TimePickerModal({ value, onSave, onClose }) {
       <div className="sheet-panel">
         <div className="sheet-header">
           <h2 id="time-picker-title" className="sheet-title">
-            Reminder time
+            Choose your time
           </h2>
           <button
             type="button"
@@ -39,7 +52,7 @@ export function TimePickerModal({ value, onSave, onClose }) {
         </div>
 
         <p className="page-subtitle">
-          Choose when you’d like a gentle nudge each morning (in your local time).
+          Pick any time that suits your morning (in your local time).
         </p>
 
         <input
@@ -47,10 +60,13 @@ export function TimePickerModal({ value, onSave, onClose }) {
           className="time-input"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          aria-label="Reminder time"
+          aria-label="Custom reminder time"
         />
 
-        <div className="preset-row">
+        <p className="eyebrow" style={{ marginBottom: 10 }}>
+          Quick options
+        </p>
+        <div className="preset-grid">
           {PRESETS.map((preset) => (
             <button
               key={preset}
