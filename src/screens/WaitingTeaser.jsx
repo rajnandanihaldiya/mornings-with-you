@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HeartIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { SongPlayer } from '../components/SongPlayer.jsx';
 
 const TARGET_START = new Date(2026, 11, 25, 0, 0, 0); // 25 Dec 2026 00:00 local
 
@@ -53,10 +52,6 @@ export function WaitingTeaser({ onUnlock }) {
           <div className="teaser-rule" aria-hidden="true" />
           <p className="teaser-signoff">See you in the morning.</p>
         </article>
-
-        <div style={{ width: '100%' }}>
-          <SongPlayer subtle />
-        </div>
 
         <div className="teaser-countdown" aria-label="Time until 25 December 2026">
           <p className="eyebrow">Unlocks at midnight</p>

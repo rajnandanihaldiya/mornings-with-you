@@ -1,9 +1,11 @@
+import { SongToggleButton } from './BackgroundSong.jsx';
 import { ArrowLeftIcon, HeartIcon } from './Icons.jsx';
 
 export function Masthead({
   title = '365 Mornings With You',
   onBack,
   badge,
+  hideMusic = false,
 }) {
   return (
     <header className="masthead">
@@ -25,7 +27,11 @@ export function Masthead({
           )}
           <span>{title}</span>
         </div>
-        {badge ? <span className="edition-badge">{badge}</span> : null}
+        {badge ? (
+          <span className="edition-badge">{badge}</span>
+        ) : !hideMusic ? (
+          <SongToggleButton />
+        ) : null}
       </div>
     </header>
   );

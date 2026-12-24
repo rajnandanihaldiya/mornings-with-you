@@ -1,7 +1,6 @@
 import { CheckIcon, HeartIcon } from '../components/Icons.jsx';
 import { LetterCard } from '../components/LetterCard.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { SongPlayer } from '../components/SongPlayer.jsx';
 import { FINAL_LETTER } from '../data/letters.js';
 
 export function Day365({ onRevisit }) {
@@ -16,8 +15,6 @@ export function Day365({ onRevisit }) {
         </div>
 
         <LetterCard letter={FINAL_LETTER} variant="final" />
-
-        <SongPlayer />
 
         <div style={{ marginTop: 22 }}>
           <button type="button" className="btn btn-outline" onClick={onRevisit}>

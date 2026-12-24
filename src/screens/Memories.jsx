@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ChevronRightIcon, CloseIcon } from '../components/Icons.jsx';
 import { LetterCard } from '../components/LetterCard.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { SongPlayer } from '../components/SongPlayer.jsx';
 
 const PAGE_SIZE = 20;
 
@@ -100,8 +99,6 @@ export function Memories({ letters }) {
               letter={selectedLetter}
               variant={selectedLetter.day === 365 ? 'final' : 'default'}
             />
-
-            <SongPlayer subtle />
           </div>
         </div>
       ) : null}

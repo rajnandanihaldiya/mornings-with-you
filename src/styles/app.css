@@ -1274,6 +1274,77 @@ select:focus-visible {
   border: 0;
 }
 
+/* Masthead background song toggle pill */
+.song-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-paper);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-accent);
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-gentle),
+    border-color var(--dur-fast) var(--ease-gentle);
+}
+
+.song-toggle-pill:hover {
+  background-color: var(--surface-selected);
+  border-color: var(--border-stamp);
+}
+
+.song-toggle-pill--playing {
+  background-color: var(--surface-blush);
+  border-color: var(--border-stamp);
+}
+
+.song-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.song-bar {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: currentColor;
+}
+
+.song-toggle-pill--playing .song-bar:nth-child(1) {
+  animation: songBar 0.9s ease-in-out infinite;
+}
+
+.song-toggle-pill--playing .song-bar:nth-child(2) {
+  animation: songBar 0.7s ease-in-out 0.15s infinite;
+}
+
+.song-toggle-pill--playing .song-bar:nth-child(3) {
+  animation: songBar 0.8s ease-in-out 0.3s infinite;
+}
+
+@keyframes songBar {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-toggle-pill--playing .song-bar {
+    animation: none;
+    height: 7px;
+  }
+}
+
 /* Loading skeleton */
 .skeleton-line {
   height: 10px;

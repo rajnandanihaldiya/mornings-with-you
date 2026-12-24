@@ -1,7 +1,6 @@
 import { LockIcon } from '../components/Icons.jsx';
 import { LetterCard } from '../components/LetterCard.jsx';
 import { Masthead } from '../components/Masthead.jsx';
-import { SongPlayer } from '../components/SongPlayer.jsx';
 import { formatReminderTime } from '../lib/storage.js';
 
 export function Today({
@@ -30,8 +29,6 @@ export function Today({
         </div>
 
         <LetterCard letter={letter} />
-
-        <SongPlayer />
 
         {letter.day < 365 ? (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>

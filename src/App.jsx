@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { SongProvider } from './components/BackgroundSong.jsx';
 import { BottomNav } from './components/BottomNav.jsx';
 import { TimePickerModal } from './components/TimePickerModal.jsx';
 import { ALL_LETTERS, getScheduleInfo } from './data/letters.js';
@@ -355,25 +356,27 @@ export default function App() {
   };
 
   return (
-    <div className="viewport-backdrop">
-      <div className="app-shell">
-        {renderScreen()}
+    <SongProvider>
+      <div className="viewport-backdrop">
+        <div className="app-shell">
+          {renderScreen()}
 
-        {showBottomNav ? (
-          <BottomNav
-            activeTab={activeTab}
-            onNavigate={(tab) => setScreen(tab)}
-          />
-        ) : null}
+          {showBottomNav ? (
+            <BottomNav
+              activeTab={activeTab}
+              onNavigate={(tab) => setScreen(tab)}
+            />
+          ) : null}
 
-        {timePickerOpen ? (
-          <TimePickerModal
-            value={appState.reminderTime}
-            onSave={handleUpdateReminderTime}
-            onClose={() => setTimePickerOpen(false)}
-          />
-        ) : null}
+          {timePickerOpen ? (
+            <TimePickerModal
+              value={appState.reminderTime}
+              onSave={handleUpdateReminderTime}
+              onClose={() => setTimePickerOpen(false)}
+            />
+          ) : null}
+        </div>
       </div>
-    </div>
+    </SongProvider>
   );
 }
