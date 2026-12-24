@@ -1128,6 +1128,122 @@ select:focus-visible {
   color: var(--text-secondary);
 }
 
+/* Teaser page (before 25 Dec 2026) */
+.screen-body--teaser {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-top: 28px;
+  padding-bottom: 40px;
+}
+
+.teaser-emblem {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background-color: var(--surface-blush);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.teaser-script {
+  margin: 0 0 22px;
+  font-family: var(--font-hand);
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--text-accent);
+}
+
+.teaser-card {
+  width: 100%;
+  background-color: var(--surface-paper);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 28px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.teaser-message {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.teaser-rule {
+  width: 44px;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.teaser-signoff {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--text-accent);
+}
+
+.teaser-countdown {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.teaser-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--radius-row);
+  background-color: var(--surface-blush);
+  border: 1px solid var(--border-subtle);
+}
+
+.teaser-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+
+.teaser-num {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.teaser-label {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.teaser-colon {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--text-accent);
+  padding-bottom: 12px;
+}
+
 /* Loading skeleton */
 .skeleton-line {
   height: 10px;

@@ -26,18 +26,41 @@ import { NotificationSetup } from './screens/NotificationSetup.jsx';
 import { PrivateLinkGate } from './screens/PrivateLinkGate.jsx';
 import { Settings } from './screens/Settings.jsx';
 import { Today } from './screens/Today.jsx';
+import { WaitingTeaser } from './screens/WaitingTeaser.jsx';
 import { Welcome } from './screens/Welcome.jsx';
 
 export default function App() {
-  const schedule = useMemo(() => getScheduleInfo(), []);
+  const devPreview = useMemo(() => {
+    if (!import.meta.env.DEV) return { day: null, screen: null };
+    const params = new URLSearchParams(window.location.search);
+    const rawDay = Number(params.get('day'));
+    const day =
+      Number.isInteger(rawDay) && rawDay >= 1 && rawDay <= ALL_LETTERS.length
+        ? rawDay
+        : null;
+    const screenParam = params.get('screen');
+    return { day, screen: screenParam || null };
+  }, []);
+
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const schedule = useMemo(() => getScheduleInfo(new Date(nowTick)), [nowTick]);
+  const effectiveDay = devPreview.day ?? schedule.currentDay;
+  const effectiveUnlocked = devPreview.day ?? schedule.unlockedCount;
+
   const [token, setToken] = useState(() => resolveInitialToken());
   const [appState, setAppState] = useState(() => loadAppState());
-  const [screen, setScreen] = useState(() =>
-    loadAppState().onboarded ? 'today' : 'welcome'
-  );
+  const [screen, setScreen] = useState(() => {
+    if (devPreview.screen) return devPreview.screen;
+    if (devPreview.day) return devPreview.day === 365 ? 'day365' : 'today';
+    return loadAppState().onboarded ? 'today' : 'welcome';
+  });
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [setupNotice, setSetupNotice] = useState('');
   const [reminderStatus, setReminderStatus] = useState('');
+
+  const showTeaser =
+    devPreview.screen === 'teaser' ||
+    (!devPreview.day && !devPreview.screen && schedule.isBeforeStart);
 
   // Sync URL hash changes (e.g. navigating to /#k=TOKEN while tab is open)
   useEffect(() => {
@@ -58,7 +81,7 @@ export default function App() {
 
   // Foreground daily notification fallback (if tab happens to be open at reminderTime)
   useEffect(() => {
-    if (!token || !appState.remindersEnabled) return undefined;
+    if (!token || showTeaser || !appState.remindersEnabled) return undefined;
     if (getNotificationPermission() !== 'granted') return undefined;
 
     const checkAndNotify = () => {
@@ -88,7 +111,7 @@ export default function App() {
     checkAndNotify();
     const interval = window.setInterval(checkAndNotify, 30000);
     return () => window.clearInterval(interval);
-  }, [token, appState.remindersEnabled, appState.reminderTime]);
+  }, [token, showTeaser, appState.remindersEnabled, appState.reminderTime]);
 
   const updateState = (patch) => {
     setAppState((prev) => ({
@@ -122,7 +145,6 @@ export default function App() {
   };
 
   const handleSendTestNotification = async () => {
-    // Prefer a real server Web Push test so the full background pipeline is verified
     const pushTest = await sendServerTestPush();
     if (pushTest.ok) {
       setReminderStatus('Test background push sent via server! It should arrive in a moment.');
@@ -234,9 +256,9 @@ export default function App() {
     }
   };
 
-  const unlockedCount = schedule.unlockedCount;
+  const unlockedCount = effectiveUnlocked;
   const visibleLetters = ALL_LETTERS.slice(0, unlockedCount);
-  const currentLetter = ALL_LETTERS[schedule.currentDay - 1] || ALL_LETTERS[0];
+  const currentLetter = ALL_LETTERS[effectiveDay - 1] || ALL_LETTERS[0];
   const nextLetter =
     currentLetter.day < ALL_LETTERS.length
       ? ALL_LETTERS[currentLetter.day]
@@ -244,6 +266,7 @@ export default function App() {
 
   const showBottomNav =
     token &&
+    !showTeaser &&
     ['today', 'memories', 'journey', 'settings', 'locked', 'loading', 'day365'].includes(
       screen
     );
@@ -256,6 +279,10 @@ export default function App() {
   const renderScreen = () => {
     if (!token) {
       return <PrivateLinkGate onUnlock={handleUnlockWithToken} />;
+    }
+
+    if (showTeaser) {
+      return <WaitingTeaser onUnlock={() => setNowTick(Date.now())} />;
     }
 
     switch (screen) {
