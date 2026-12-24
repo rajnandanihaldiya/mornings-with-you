@@ -1244,6 +1244,36 @@ select:focus-visible {
   padding-bottom: 12px;
 }
 
+/* Spotify song player inside opened letters */
+.song-player {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.song-player--subtle {
+  margin-top: 14px;
+}
+
+.song-player-label {
+  margin-left: 2px;
+}
+
+.song-player-frame {
+  width: 100%;
+  height: 80px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-paper);
+}
+
+.song-player-frame iframe {
+  display: block;
+  border: 0;
+}
+
 /* Loading skeleton */
 .skeleton-line {
   height: 10px;
