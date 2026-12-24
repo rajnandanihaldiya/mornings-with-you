@@ -1345,6 +1345,103 @@ select:focus-visible {
   }
 }
 
+/* Custom audio card with couple photo thumbnail */
+.song-card {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 14px 12px 12px;
+  border-radius: var(--radius-row);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-paper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.song-card--subtle {
+  margin-top: 20px;
+}
+
+.song-cover {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center 22%;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.song-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.song-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--progress-track);
+  overflow: hidden;
+}
+
+.song-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--progress-fill);
+  transition: width 150ms linear;
+}
+
+.song-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.song-play-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--action-primary);
+  color: var(--text-on-action);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-gentle),
+    transform var(--dur-fast) var(--ease-gentle);
+}
+
+.song-play-btn:hover {
+  background-color: var(--action-primary-hover);
+}
+
+.song-play-btn:active {
+  transform: scale(0.96);
+}
+
 /* Loading skeleton */
 .skeleton-line {
   height: 10px;

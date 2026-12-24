@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SongCard } from '../components/BackgroundSong.jsx';
 import { HeartIcon } from '../components/Icons.jsx';
 import { Masthead } from '../components/Masthead.jsx';
 
@@ -52,6 +53,8 @@ export function WaitingTeaser({ onUnlock }) {
           <div className="teaser-rule" aria-hidden="true" />
           <p className="teaser-signoff">See you in the morning.</p>
         </article>
+
+        <SongCard subtle />
 
         <div className="teaser-countdown" aria-label="Time until 25 December 2026">
           <p className="eyebrow">Unlocks at midnight</p>

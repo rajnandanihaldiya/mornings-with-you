@@ -1,3 +1,4 @@
+import { SongCard } from '../components/BackgroundSong.jsx';
 import { LockIcon } from '../components/Icons.jsx';
 import { LetterCard } from '../components/LetterCard.jsx';
 import { Masthead } from '../components/Masthead.jsx';
@@ -29,6 +30,8 @@ export function Today({
         </div>
 
         <LetterCard letter={letter} />
+
+        <SongCard />
 
         {letter.day < 365 ? (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
